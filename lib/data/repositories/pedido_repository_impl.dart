@@ -1,0 +1,67 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import '../../domain/entities/pedido.dart';
+import '../../domain/repositories/pedido_repository.dart';
+import '../models/pedido_model.dart';
+
+class PedidoRepositoryImpl implements PedidoRepository {
+
+  final String baseUrl = 'http://10.40.29.182:8080/api/pedidos';
+
+  
+  @override
+  Future<List<Pedido>> getPedidos() async {
+    final response = await http.get(Uri.parse(baseUrl));
+    if (response.statusCode == 200) {
+      final List<dynamic> body = json.decode(response.body);
+      return body.map((e) => PedidoModel.fromJson(e)).toList();
+    } else {
+      throw Exception('Error al cargar pedidos');
+    }
+  }
+
+  @override
+  Future<void> createPedido(Pedido pedido) async {
+    final model = PedidoModel(
+      numeroMesa: pedido.numeroMesa,
+      clienteId: pedido.clienteId,
+      platoId: pedido.platoId,
+    );
+    
+    final response = await http.post(
+      Uri.parse(baseUrl),
+      headers: {'Content-Type': 'application/json'},
+      body: json.encode(model.toJson()),
+    );
+    if (response.statusCode != 201) {
+      throw Exception('Error al crear pedido: ${response.body}');
+    }
+  }
+
+  @override
+  Future<void> updatePedido(Pedido pedido) async {
+    final model = PedidoModel(
+      id: pedido.id,
+      numeroMesa: pedido.numeroMesa,
+      clienteId: pedido.clienteId,
+      platoId: pedido.platoId,
+    );
+
+    final response = await http.put(
+      Uri.parse('$baseUrl/${pedido.id}'),
+      headers: {'Content-Type': 'application/json'},
+      body: json.encode(model.toJson()),
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Error al actualizar pedido');
+    }
+  }
+
+  @override
+  Future<void> deletePedido(int id) async {
+    final response = await http.delete(Uri.parse('$baseUrl/$id'));
+    if (response.statusCode != 204) {
+      throw Exception('Error al eliminar pedido');
+    }
+  }
+}
