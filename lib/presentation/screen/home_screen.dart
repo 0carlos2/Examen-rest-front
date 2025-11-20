@@ -36,36 +36,94 @@ class _HomeScreenState extends State<HomeScreen> {
               ? Center(child: Text('Error: ${provider.error}'))
               : ListView.builder(
                   itemCount: provider.pedidos.length,
-                  padding: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(12),
                   itemBuilder: (context, index) {
                     final pedido = provider.pedidos[index];
                     return Card(
-                      elevation: 2,
+                      elevation: 3,
                       margin: const EdgeInsets.symmetric(vertical: 8),
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: Theme.of(context).colorScheme.primary,
-                          child: Text(
-                            '${pedido.numeroMesa}',
-                            style: const TextStyle(color: Colors.white),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8.0),
+                        child: ListTile(
+                          leading: CircleAvatar(
+                            radius: 25,
+                            backgroundColor: Theme.of(context).colorScheme.primary,
+                            child: Text(
+                              '${pedido.numeroMesa}',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18,
+                              ),
+                            ),
                           ),
-                        ),
-                        title: Text(pedido.nombrePlato ?? 'Plato desconocido', 
-                          style: const TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: Text('Cliente: ${pedido.nombreCliente}\nPrecio: S/. ${pedido.precioPlato}'),
-                        isThreeLine: true,
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              icon: const Icon(Icons.edit, color: Colors.blue),
-                              onPressed: () => _navegarFormulario(context, pedido),
+                          title: Text(
+                            pedido.nombrePlato ?? 'Plato desconocido',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
                             ),
-                            IconButton(
-                              icon: const Icon(Icons.delete, color: Colors.red),
-                              onPressed: () => _confirmarEliminar(context, provider, pedido.id!),
+                          ),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 8.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    const Icon(Icons.table_restaurant, size: 16, color: Colors.grey),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      'Mesa: ${pedido.numeroMesa}',
+                                      style: const TextStyle(fontWeight: FontWeight.w500),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    const Icon(Icons.person, size: 16, color: Colors.grey),
+                                    const SizedBox(width: 4),
+                                    Text('Cliente: ${pedido.nombreCliente}'),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Precio: S/. ${pedido.precioPlato}',
+                                  style: TextStyle(
+                                    color: Theme.of(context).colorScheme.secondary,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
+                          isThreeLine: true, 
+                          trailing: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Expanded(
+                                child: IconButton(
+                                  icon: const Icon(Icons.edit, color: Colors.blue),
+                                  onPressed: () => _navegarFormulario(context, pedido),
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Expanded(
+                                child: IconButton(
+                                  icon: const Icon(Icons.delete, color: Colors.red),
+                                  onPressed: () => _confirmarEliminar(context, provider, pedido.id!),
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     );
@@ -99,6 +157,7 @@ class _HomeScreenState extends State<HomeScreen> {
               provider.eliminarPedido(id);
               Navigator.pop(ctx);
             },
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
             child: const Text('Eliminar'),
           ),
         ],

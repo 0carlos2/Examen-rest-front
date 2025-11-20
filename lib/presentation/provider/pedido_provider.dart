@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../domain/entities/pedido.dart';
+import '../../domain/entities/entidades_maestras.dart';
 import '../../domain/repositories/pedido_repository.dart';
 
 class PedidoProvider extends ChangeNotifier {
@@ -8,10 +9,16 @@ class PedidoProvider extends ChangeNotifier {
   PedidoProvider({required this.repository});
 
   List<Pedido> _pedidos = [];
+  List<ClienteBasic> _clientes = [];
+  List<PlatoBasic> _platos = [];
+  
   bool _isLoading = false;
   String? _error;
 
   List<Pedido> get pedidos => _pedidos;
+  List<ClienteBasic> get clientes => _clientes;
+  List<PlatoBasic> get platos => _platos;
+  
   bool get isLoading => _isLoading;
   String? get error => _error;
 
@@ -19,7 +26,6 @@ class PedidoProvider extends ChangeNotifier {
     _isLoading = true;
     _error = null;
     notifyListeners();
-
     try {
       _pedidos = await repository.getPedidos();
     } catch (e) {
@@ -30,30 +36,36 @@ class PedidoProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> agregarPedido(Pedido pedido) async {
+  Future<void> cargarDatosFormulario() async {
+    _isLoading = true;
+    notifyListeners();
     try {
-      await repository.createPedido(pedido);
-      await cargarPedidos();
+      final responses = await Future.wait([
+        repository.getClientes(),
+        repository.getPlatos(),
+      ]);
+      _clientes = responses[0] as List<ClienteBasic>;
+      _platos = responses[1] as List<PlatoBasic>;
     } catch (e) {
-      rethrow;
+      _error = "Error cargando listas: $e";
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
+  }
+
+  Future<void> agregarPedido(Pedido pedido) async {
+    await repository.createPedido(pedido);
+    await cargarPedidos();
   }
 
   Future<void> editarPedido(Pedido pedido) async {
-    try {
-      await repository.updatePedido(pedido);
-      await cargarPedidos();
-    } catch (e) {
-      rethrow;
-    }
+    await repository.updatePedido(pedido);
+    await cargarPedidos();
   }
 
   Future<void> eliminarPedido(int id) async {
-    try {
-      await repository.deletePedido(id);
-      await cargarPedidos();
-    } catch (e) {
-      rethrow;
-    }
+    await repository.deletePedido(id);
+    await cargarPedidos();
   }
 }
